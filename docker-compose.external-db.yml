@@ -1,0 +1,32 @@
+version: '3.8'
+
+# This is a simplified docker-compose file for use with an external database
+# Use this if you already have a PostgreSQL database running elsewhere
+
+services:
+  finance-manager:
+    build: .
+    container_name: finance-manager
+    ports:
+      - "8000:8000"
+    environment:
+      # IMPORTANT: Update this with your external database connection string
+      - DATABASE_URL=postgresql://username:password@your-database-host:5432/your-database-name
+
+      # LLM Configuration - Choose one option below
+
+      # Option 1: Use OpenAI API (recommended)
+      - USE_OLLAMA=false
+      - OPENAI_API_KEY=your-openai-api-key-here
+      - OPENAI_MODEL=gpt-3.5-turbo
+
+      # Option 2: Use Ollama (uncomment if using local LLM)
+      # - USE_OLLAMA=true
+      # - OLLAMA_URL=http://your-ollama-host:11434/v1
+      # - OLLAMA_MODEL=llama2
+
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs
+
+# No database service needed - using external database

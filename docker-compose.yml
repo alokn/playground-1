@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # Finance Manager Web Application
+  finance-manager:
+    build: .
+    container_name: finance-manager
+    ports:
+      - "8000:8000"
+    environment:
+      # Database connection - CHANGE THESE TO YOUR EXTERNAL DATABASE
+      - DATABASE_URL=postgresql://user:password@db:5432/financedb
+
+      # LLM Configuration
+      # Option 1: Use OpenAI API
+      - USE_OLLAMA=false
+      - OPENAI_API_KEY=your-openai-api-key-here
+      - OPENAI_MODEL=gpt-3.5-turbo
+
+      # Option 2: Use Ollama (local LLM)
+      # - USE_OLLAMA=true
+      # - OLLAMA_URL=http://ollama:11434/v1
+      # - OLLAMA_MODEL=llama2
+
+    depends_on:
+      - db
+    restart: unless-stopped
+    volumes:
+      # Optional: Mount for persistent logs
+      - ./logs:/app/logs
+
+  # PostgreSQL Database (for development/testing)
+  # For production, replace this with your external database connection
+  db:
+    image: postgres:15-alpine
+    container_name: finance-db
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=financedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Optional: Ollama for local LLM (if you don't want to use OpenAI)
+  # Uncomment this if you want to use a local LLM instead of OpenAI
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: finance-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+  # ollama_data:
